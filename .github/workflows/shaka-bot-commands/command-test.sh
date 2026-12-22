@@ -20,6 +20,12 @@ if ! check_permissions; then
   exit 0
 fi
 
+# The lab exists only upstream; elsewhere every lab job is skipped.
+if [[ "$THIS_REPO" != "shaka-project/shaka-player" ]]; then
+  reply "Lab tests are not available in this repository."
+  exit 0
+fi
+
 # These are passed to the lab testing workflow.
 WORKFLOW_ARGS=( "pr=$PR_NUMBER" )
 

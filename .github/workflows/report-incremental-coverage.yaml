@@ -11,7 +11,8 @@ on:
 jobs:
   report:
     timeout-minutes: 60
-    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    # A fork PR controls its own producer workflow, so never trust its artifact.
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository }}
     runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
 
     steps:
@@ -34,6 +35,7 @@ jobs:
               --run-id ${{ github.event.workflow_run.id }}
 
       - name: Report incremental code coverage
+        if: ${{ steps.compute.outputs.pr_number != '' }}
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.SHAKA_BOT_TOKEN }}
@@ -44,7 +46,7 @@ jobs:
         run: |
           # Look for an old comment
           jq_filter=".[] | select((.user.login == \"$COMMENT_USER\") and (.body | startswith(\"$COMMENT_INCLUDES\"))) | .id"
-          gh api \
+          gh api --paginate \
             /repos/${{ github.repository }}/issues/$PR_NUMBER/comments \
             | jq "$jq_filter" > old-comment-id
 

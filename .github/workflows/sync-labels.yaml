@@ -16,6 +16,8 @@ on:
 jobs:
   sync-labels:
     timeout-minutes: 60
+    # shaka-github-tools has label manifests only for shaka-project repos.
+    if: github.repository_owner == 'shaka-project'
     runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
 
     permissions:
