@@ -32,7 +32,8 @@ jobs:
         run: |
           python3 .github/workflows/compute-incremental-coverage.py \
               --repo ${{ github.repository }} \
-              --run-id ${{ github.event.workflow_run.id }}
+              --run-id ${{ github.event.workflow_run.id }} \
+              --conclusion ${{ github.event.workflow_run.conclusion }}
 
       - name: Report incremental code coverage
         if: ${{ steps.compute.outputs.pr_number != '' }}
@@ -48,7 +49,7 @@ jobs:
           jq_filter=".[] | select((.user.login == \"$COMMENT_USER\") and (.body | startswith(\"$COMMENT_INCLUDES\"))) | .id"
           gh api --paginate \
             /repos/${{ github.repository }}/issues/$PR_NUMBER/comments \
-            | jq "$jq_filter" > old-comment-id
+            | jq "$jq_filter" | tail -n1 > old-comment-id
 
           if [[ -z "$(cat old-comment-id)" ]]; then
             # Create a new comment

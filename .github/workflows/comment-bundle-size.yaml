@@ -39,7 +39,7 @@ jobs:
 
           gh api --paginate \
             /repos/${{ github.repository }}/issues/$PR_NUMBER/comments \
-            | jq "$jq_filter" > old-comment-id
+            | jq "$jq_filter" | tail -n1 > old-comment-id
 
           if [[ -z "$(cat old-comment-id)" ]]; then
             echo "Creating new bundle size comment"
