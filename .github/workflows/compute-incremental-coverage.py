@@ -50,7 +50,11 @@ def GetCoverageArtifacts(repo, run_id):
   api_path = "actions/runs/%s/artifacts" % run_id
   results = GitHubApi(repo, api_path)["artifacts"]
   # Get the one that is named "coverage" (should be the only one).
-  artifact = list(filter(lambda x: x["name"] == "coverage", results))[0]
+  matches = list(filter(lambda x: x["name"] == "coverage", results))
+  # A failed or skipped build uploads no coverage.
+  if not matches:
+    return None
+  artifact = matches[0]
 
   # Fetch and open the zip file containing the artifacts.
   api_path = "actions/artifacts/%s/zip" % artifact["id"]
@@ -247,9 +251,19 @@ def main():
       "--run-id",
       required=True,
       help="The workflow run ID to download coverage data from")
+  parser.add_argument(
+      "--conclusion",
+      required=True,
+      help="The conclusion of that workflow run, such as success or failure")
   args = parser.parse_args()
 
   artifacts = GetCoverageArtifacts(args.repo, args.run_id)
+  if artifacts is None:
+    if args.conclusion == "success":
+      raise RuntimeError(
+          "Run %s succeeded without a coverage artifact." % args.run_id)
+    print("No coverage artifact in run %s; nothing to report." % args.run_id)
+    return
   coverage_details = CoverageDetails(artifacts.read("coverage-details.json"))
   pr_number = json.loads(artifacts.read("pr-number.json"))
   pr = PullRequest(args.repo, pr_number)

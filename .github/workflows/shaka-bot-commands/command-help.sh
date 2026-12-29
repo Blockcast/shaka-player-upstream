@@ -20,11 +20,14 @@
 (
   echo 'I honor the following commands from anyone:'
   echo ' - `@shaka-bot help`: Show this help message'
-  echo ''
-  echo 'I honor the following commands from maintainers only:'
-  echo ' - `@shaka-bot test`: Start lab tests on all devices'
-  echo ' - `@shaka-bot test ce`: Start lab tests on CE devices only (no desktop browsers)'
-  echo ' - `@shaka-bot test cast`: Start lab tests on Cast devices only'
-  echo ' - `@shaka-bot test tizen`: Start lab tests on Tizen device only'
-  echo ' - `@shaka-bot test android`: Start lab tests on Android device only'
+  # The lab exists only upstream; command-test.sh refuses elsewhere.
+  if [[ "$THIS_REPO" == "shaka-project/shaka-player" ]]; then
+    echo ''
+    echo 'I honor the following commands from maintainers only:'
+    echo ' - `@shaka-bot test`: Start lab tests on all devices'
+    echo ' - `@shaka-bot test ce`: Start lab tests on CE devices only (no desktop browsers)'
+    echo ' - `@shaka-bot test cast`: Start lab tests on Cast devices only'
+    echo ' - `@shaka-bot test tizen`: Start lab tests on Tizen device only'
+    echo ' - `@shaka-bot test android`: Start lab tests on Android device only'
+  fi
 ) | reply_from_pipe
