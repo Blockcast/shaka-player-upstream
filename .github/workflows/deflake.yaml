@@ -15,7 +15,7 @@ jobs:
   deflake:
     timeout-minutes: 80
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
-    runs-on: {group: default-tools, labels: arc-light}
+    runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
 
     permissions:
       # "Write" to Actions to enable rerun command.

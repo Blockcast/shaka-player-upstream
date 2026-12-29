@@ -10,7 +10,7 @@ on:
 jobs:
   comment:
     timeout-minutes: 60
-    runs-on: {group: default-tools, labels: arc-light}
+    runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Download report artifact

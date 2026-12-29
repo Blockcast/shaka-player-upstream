@@ -26,8 +26,9 @@ jobs:
   build:
     timeout-minutes: 120
     name: Build Player
-    # Fork PRs are skipped. This job is hosted (BLO-56666), but the gate still
-    # protects the ARC jobs that consume its output (build_in_docker, compare).
+    # Fork PRs are skipped. The gate was added to keep fork output off the ARC
+    # jobs that consumed it; those are hosted since BLO-56666, so that reason no
+    # longer applies. BLO-56666 changed runners only, so the gate stays.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest  # BLO-56666: PR-triggered; public repo leaves org group 1
     steps:

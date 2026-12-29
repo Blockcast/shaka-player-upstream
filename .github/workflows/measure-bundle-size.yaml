@@ -13,8 +13,9 @@ concurrency:
 jobs:
   build-head:
     timeout-minutes: 120
-    # Fork PRs are skipped; this job is hosted since BLO-56666, but the gate is
-    # kept so the downstream ARC `compare` job never sees fork output.
+    # Fork PRs are skipped. The gate was added to keep fork output off the ARC
+    # `compare` job; that job is hosted since BLO-56666, so that reason no longer
+    # applies. BLO-56666 changed runners only, so the gate stays.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest  # BLO-56666: PR-triggered; public repo leaves org group 1
 
@@ -92,7 +93,7 @@ jobs:
   compare:
     timeout-minutes: 120
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: {group: default-tools, labels: arc-light}
+    runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
     needs: [build-head, build-base]
 
     steps:
